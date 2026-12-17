@@ -97,7 +97,11 @@ function SakinPaneli() {
     }
   };
 
+  // Sayfa ilk açıldığında verileri sunucudan bir kez çekiyoruz.
+  // React'in yeni lint kuralı effect içinde state güncelleyen her çağrıyı uyarıyor;
+  // sayfa açılışında veri çekmek için bu yaygın kullanım olduğundan uyarı burada kapatıldı.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     odemeleriVeDonemleriGetir();
     harcamalariGetir();
     borclariGetir();

@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import api from '../api/axios';
+import { useState } from 'react';
 import Layout from '../components/Layout';
 import DosyaOnizleme from '../components/DosyaOnizleme';
 import { Clock, Building2, Wallet, Receipt, UserCog, Split } from 'lucide-react';
@@ -8,6 +7,7 @@ import BloklarSekmesi from './gorevli/BloklarSekmesi';
 import AidatTutarlariSekmesi from './gorevli/AidatTutarlariSekmesi';
 import OrtakGiderlerSekmesi from './gorevli/OrtakGiderlerSekmesi';
 import HarcamalarSekmesi from './gorevli/HarcamalarSekmesi';
+import KullanicilarSekmesi from './gorevli/KullanicilarSekmesi';
 
 function GorevliPaneli() {
     const [aktifSekme, setAktifSekme] = useState('odemeler');
@@ -22,90 +22,8 @@ function GorevliPaneli() {
         { key: 'kullanicilar', label: 'Kullanıcılar', icon: UserCog },
     ];
 
-    const [kullanicilar, setKullanicilar] = useState([]);
-    const [daireler, setDaireler] = useState([]);
-    const [yeniKullanici, setYeniKullanici] = useState({ kullanici_adi: '', sifre: '', rol: 'sakin', ad_soyad: '', telefon: '', daire_id: '' });
-    const [kullaniciMesaj, setKullaniciMesaj] = useState({ tip: '', metin: '' });
-    const [kullaniciDaireAtamalari, setKullaniciDaireAtamalari] = useState({});
-    const [kullaniciDaireMesaj, setKullaniciDaireMesaj] = useState({});
-
-    const kullanicilariGetir = async () => {
-        try {
-            const response = await api.get('/kullanicilar');
-            if (response.data.basarili) {
-                setKullanicilar(response.data.veriler);
-                const baslangicAtamalari = {};
-                response.data.veriler.forEach(k => {
-                    if (k.rol === 'sakin') {
-                        baslangicAtamalari[k.id] = k.daire_id || '';
-                    }
-                });
-                setKullaniciDaireAtamalari(baslangicAtamalari);
-            }
-        } catch (err) {
-            console.error("Kullanıcılar getirilirken hata:", err);
-        }
-    };
-
-    const daireleriGetir = async () => {
-        try {
-            const response = await api.get('/daireler');
-            if (response.data.basarili) {
-                setDaireler(response.data.veriler);
-            }
-        } catch (err) {
-            console.error("Daireler getirilirken hata:", err);
-        }
-    };
-
-    useEffect(() => {
-        kullanicilariGetir();
-        daireleriGetir();
-    }, []);
-
-    const kullaniciEkle = async (e) => {
-        e.preventDefault();
-        if (!yeniKullanici.kullanici_adi || !yeniKullanici.sifre || !yeniKullanici.ad_soyad) return;
-        const payload = { ...yeniKullanici };
-        if (payload.rol === 'gorevli') {
-            payload.daire_id = null;
-        }
-        try {
-            const response = await api.post('/kullanicilar', payload);
-            if (response.data.basarili) {
-                setKullaniciMesaj({ tip: 'basari', metin: 'Kullanıcı eklendi.' });
-                setYeniKullanici({ kullanici_adi: '', sifre: '', rol: 'sakin', ad_soyad: '', telefon: '', daire_id: '' });
-                kullanicilariGetir();
-                setTimeout(() => setKullaniciMesaj({ tip: '', metin: '' }), 3000);
-            }
-        } catch (err) {
-            setKullaniciMesaj({ tip: 'hata', metin: err.response?.data?.hata || 'Kullanıcı eklenemedi.' });
-            setTimeout(() => setKullaniciMesaj({ tip: '', metin: '' }), 3000);
-        }
-    };
-
-    const daireAta = async (id) => {
-        const yeniDaireId = kullaniciDaireAtamalari[id];
-        try {
-            const response = await api.put(`/kullanicilar/${id}/daire-guncelle`, { daire_id: yeniDaireId || null });
-            if (response.data.basarili) {
-                setKullaniciDaireMesaj({ ...kullaniciDaireMesaj, [id]: '✓ Güncellendi' });
-                kullanicilariGetir();
-                setTimeout(() => {
-                    setKullaniciDaireMesaj(prev => ({ ...prev, [id]: '' }));
-                }, 2000);
-            }
-        } catch (err) {
-            setKullaniciDaireMesaj(prev => ({ ...prev, [id]: err.response?.data?.hata || 'Daire güncellenemedi.' }));
-            setTimeout(() => {
-                setKullaniciDaireMesaj(prev => ({ ...prev, [id]: '' }));
-            }, 3000);
-        }
-    };
-
     return (
         <Layout menuOgeleri={menuOgeleri} aktifSekme={aktifSekme} setAktifSekme={setAktifSekme}>
-
             {aktifSekme === 'odemeler' && (
                 <BekleyenOdemelerSekmesi onOnizle={setOnizlemeUrl} />
             )}
@@ -127,142 +45,7 @@ function GorevliPaneli() {
             )}
 
             {aktifSekme === 'kullanicilar' && (
-                <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.5rem' }}>Kullanıcı Yönetimi</h1>
-
-                    <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
-                        <div style={{ flex: '1', minWidth: '320px', backgroundColor: 'var(--card-bg)', padding: '1.5rem', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)' }}>
-                            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Yeni Kullanıcı Ekle</h3>
-                            <form onSubmit={kullaniciEkle} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                                <input
-                                    type="text"
-                                    placeholder="Kullanıcı Adı"
-                                    value={yeniKullanici.kullanici_adi}
-                                    onChange={(e) => setYeniKullanici({ ...yeniKullanici, kullanici_adi: e.target.value })}
-                                    style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                    required
-                                />
-                                <input
-                                    type="password"
-                                    placeholder="Şifre"
-                                    value={yeniKullanici.sifre}
-                                    onChange={(e) => setYeniKullanici({ ...yeniKullanici, sifre: e.target.value })}
-                                    style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                    required
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Ad Soyad"
-                                    value={yeniKullanici.ad_soyad}
-                                    onChange={(e) => setYeniKullanici({ ...yeniKullanici, ad_soyad: e.target.value })}
-                                    style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                    required
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Telefon (Opsiyonel)"
-                                    value={yeniKullanici.telefon}
-                                    onChange={(e) => setYeniKullanici({ ...yeniKullanici, telefon: e.target.value })}
-                                    style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                />
-                                <select
-                                    value={yeniKullanici.rol}
-                                    onChange={(e) => setYeniKullanici({ ...yeniKullanici, rol: e.target.value })}
-                                    style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                    required
-                                >
-                                    <option value="sakin">Sakin</option>
-                                    <option value="gorevli">Görevli</option>
-                                </select>
-                                {yeniKullanici.rol === 'sakin' && (
-                                    <select
-                                        value={yeniKullanici.daire_id}
-                                        onChange={(e) => setYeniKullanici({ ...yeniKullanici, daire_id: e.target.value })}
-                                        style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}
-                                        required
-                                    >
-                                        <option value="">Daire Seçin...</option>
-                                        {daireler.map(d => (
-                                            <option key={d.id} value={d.id}>{d.blok_adi} - Daire {d.daire_no}</option>
-                                        ))}
-                                    </select>
-                                )}
-                                <button type="submit" style={{ padding: '0.65rem', backgroundColor: 'var(--primary)', color: 'white', border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontWeight: 600 }}>Ekle</button>
-                            </form>
-                            {kullaniciMesaj.metin && (
-                                <p style={{ color: kullaniciMesaj.tip === 'basari' ? 'var(--success)' : 'var(--danger)', marginTop: '0.75rem', fontSize: '0.85rem' }}>{kullaniciMesaj.metin}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)', overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                            <thead>
-                                <tr style={{ backgroundColor: 'var(--bg)' }}>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Kullanıcı Adı</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Ad Soyad</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Rol</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Telefon</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Daire</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>İşlemler</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {kullanicilar.length === 0 ? (
-                                    <tr><td colSpan="6" style={{ padding: '1.25rem', textAlign: 'center', color: 'var(--text-muted)' }}>Henüz kullanıcı kaydı yok.</td></tr>
-                                ) : (
-                                    kullanicilar.map(k => {
-                                        let daireGosterim = "-";
-                                        if (k.daire_id) {
-                                            const daire = daireler.find(d => d.id === k.daire_id);
-                                            if (daire) {
-                                                daireGosterim = `${daire.blok_adi} - Daire ${daire.daire_no}`;
-                                            }
-                                        }
-                                        return (
-                                            <tr key={k.id} style={{ borderTop: '1px solid var(--border)' }}>
-                                                <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{k.kullanici_adi}</td>
-                                                <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{k.ad_soyad}</td>
-                                                <td style={{ padding: '0.85rem 1rem' }}>
-                                                    <span style={{ padding: '0.2rem 0.6rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: k.rol === 'gorevli' ? 'var(--primary-light)' : 'var(--bg)', color: k.rol === 'gorevli' ? 'var(--primary-dark)' : 'var(--text)' }}>
-                                                        {k.rol === 'gorevli' ? 'Görevli' : 'Sakin'}
-                                                    </span>
-                                                </td>
-                                                <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{k.telefon || '-'}</td>
-                                                <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{daireGosterim}</td>
-                                                <td style={{ padding: '0.85rem 1rem' }}>
-                                                    {k.rol === 'sakin' ? (
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                            <select
-                                                                value={kullaniciDaireAtamalari[k.id] !== undefined ? kullaniciDaireAtamalari[k.id] : ''}
-                                                                onChange={(e) => setKullaniciDaireAtamalari({ ...kullaniciDaireAtamalari, [k.id]: e.target.value })}
-                                                                style={{ padding: '0.4rem 0.6rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem' }}
-                                                            >
-                                                                <option value="">Atanmamış</option>
-                                                                {daireler.map(d => (
-                                                                    <option key={d.id} value={d.id}>{d.blok_adi} - Daire {d.daire_no}</option>
-                                                                ))}
-                                                            </select>
-                                                            <button
-                                                                onClick={() => daireAta(k.id)}
-                                                                style={{ padding: '0.4rem 0.85rem', backgroundColor: 'var(--success)', color: 'white', border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}
-                                                            >
-                                                                Ata
-                                                            </button>
-                                                            {kullaniciDaireMesaj[k.id] && <span style={{ color: kullaniciDaireMesaj[k.id].startsWith('✓') ? 'var(--success)' : 'var(--danger)', fontWeight: 600, fontSize: '0.85rem', marginLeft: '0.5rem' }}>{kullaniciDaireMesaj[k.id]}</span>}
-                                                        </div>
-                                                    ) : (
-                                                        <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>-</span>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <KullanicilarSekmesi />
             )}
 
             <DosyaOnizleme url={onizlemeUrl} onKapat={() => setOnizlemeUrl(null)} />

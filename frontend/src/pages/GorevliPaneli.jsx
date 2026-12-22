@@ -5,6 +5,7 @@ import DosyaOnizleme from '../components/DosyaOnizleme';
 import { Clock, Building2, Wallet, Receipt, UserCog, Split } from 'lucide-react';
 import BekleyenOdemelerSekmesi from './gorevli/BekleyenOdemelerSekmesi';
 import BloklarSekmesi from './gorevli/BloklarSekmesi';
+import AidatTutarlariSekmesi from './gorevli/AidatTutarlariSekmesi';
 
 function GorevliPaneli() {
     const [aktifSekme, setAktifSekme] = useState('odemeler');
@@ -29,9 +30,6 @@ function GorevliPaneli() {
     const [detayVerisi, setDetayVerisi] = useState([]);
 
     const [ekGiderSilMesaj, setEkGiderSilMesaj] = useState({ tip: '', metin: '' });
-
-    const [aidatTutarlari, setAidatTutarlari] = useState({});
-    const [aidatMesaj, setAidatMesaj] = useState({});
 
     const [harcamalar, setHarcamalar] = useState([]);
     const [harcamaOzeti, setHarcamaOzeti] = useState({ toplam_harcama: 0, kategori_dagilimi: [] });
@@ -167,11 +165,6 @@ function GorevliPaneli() {
             const response = await api.get('/daireler');
             if (response.data.basarili) {
                 setDaireler(response.data.veriler);
-                const baslangicTutarlari = {};
-                response.data.veriler.forEach(d => {
-                    baslangicTutarlari[d.id] = d.aylik_aidat_tutari;
-                });
-                setAidatTutarlari(baslangicTutarlari);
             }
         } catch (err) {
             console.error("Daireler getirilirken hata:", err);
@@ -226,26 +219,6 @@ function GorevliPaneli() {
         }
     };
 
-    const aidatGuncelle = async (id) => {
-        const tutar = aidatTutarlari[id];
-        if (!tutar) return;
-        try {
-            const response = await api.put(`/daireler/${id}/aidat-guncelle`, { aylik_aidat_tutari: tutar });
-            if (response.data.basarili) {
-                setAidatMesaj({ ...aidatMesaj, [id]: '✓ Güncellendi' });
-                daireleriGetir();
-                setTimeout(() => {
-                    setAidatMesaj(prev => ({ ...prev, [id]: '' }));
-                }, 2000);
-            }
-        } catch (err) {
-            setAidatMesaj(prev => ({ ...prev, [id]: err.response?.data?.hata || 'Aidat güncellenemedi.' }));
-            setTimeout(() => {
-                setAidatMesaj(prev => ({ ...prev, [id]: '' }));
-            }, 3000);
-        }
-    };
-
     const harcamaEkle = async (e) => {
         e.preventDefault();
         if (!yeniHarcama.tarih || !yeniHarcama.kategori || !yeniHarcama.tutar) return;
@@ -288,10 +261,6 @@ function GorevliPaneli() {
         }
     };
 
-    const doluDaireIdleri = new Set(
-        kullanicilar.filter(k => k.rol === 'sakin' && k.daire_id).map(k => k.daire_id)
-    );
-
     return (
         <Layout menuOgeleri={menuOgeleri} aktifSekme={aktifSekme} setAktifSekme={setAktifSekme}>
 
@@ -304,61 +273,7 @@ function GorevliPaneli() {
             )}
 
             {aktifSekme === 'aidat' && (
-                <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.5rem' }}>Aidat Tutarlarını Yönet</h1>
-
-                    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)', overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                            <thead>
-                                <tr style={{ backgroundColor: 'var(--bg)' }}>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Blok</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Daire No</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Güncel Aidat Tutarı</th>
-                                    <th style={{ padding: '0.85rem 1rem', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>İşlemler</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {daireler.length === 0 ? (
-                                    <tr><td colSpan="4" style={{ padding: '1.25rem', textAlign: 'center', color: 'var(--text-muted)' }}>Kayıtlı daire yok.</td></tr>
-                                ) : (
-                                    daireler.map(d => (
-                                        <tr key={d.id} style={{ borderTop: '1px solid var(--border)' }}>
-                                            <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{d.blok_adi}</td>
-                                            <td style={{ padding: '0.85rem 1rem', fontSize: '0.9rem' }}>{d.daire_no}</td>
-                                            <td style={{ padding: '0.85rem 1rem' }}>
-                                                {doluDaireIdleri.has(d.id) ? (
-                                                    <input
-                                                        type="number"
-                                                        value={aidatTutarlari[d.id] !== undefined ? aidatTutarlari[d.id] : ''}
-                                                        onChange={(e) => setAidatTutarlari({ ...aidatTutarlari, [d.id]: e.target.value })}
-                                                        style={{ padding: '0.4rem 0.6rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', width: '100px', fontSize: '0.9rem' }}
-                                                    />
-                                                ) : (
-                                                    <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.85rem' }}>Sakin atanmamış</span>
-                                                )}
-                                            </td>
-                                            <td style={{ padding: '0.85rem 1rem' }}>
-                                                {doluDaireIdleri.has(d.id) ? (
-                                                    <>
-                                                        <button
-                                                            onClick={() => aidatGuncelle(d.id)}
-                                                            style={{ padding: '0.4rem 0.85rem', backgroundColor: 'var(--success)', color: 'white', border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}
-                                                        >
-                                                            Güncelle
-                                                        </button>
-                                                        {aidatMesaj[d.id] && <span style={{ color: aidatMesaj[d.id].startsWith('✓') ? 'var(--success)' : 'var(--danger)', marginLeft: '0.6rem', fontWeight: 600, fontSize: '0.85rem' }}>{aidatMesaj[d.id]}</span>}
-                                                    </>
-                                                ) : (
-                                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>-</span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <AidatTutarlariSekmesi />
             )}
 
             {aktifSekme === 'ek-giderler' && (

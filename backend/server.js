@@ -17,6 +17,7 @@ const ekGelirlerRouter = require('./routes/ekGelirler');
 const uploadRouter = require('./routes/upload');
 const ekGiderlerRouter = require('./routes/ekGiderler');
 const ekGiderOdemeleriRouter = require('./routes/ekGiderOdemeleri');
+const islemGecmisiRouter = require('./routes/islemGecmisi');
 
 const app = express();
 app.use(cors());
@@ -41,6 +42,7 @@ app.use('/api/ek-gelirler', ekGelirlerRouter(db, tokenDogrula, sadeceGorevli));
 app.use('/api/upload', uploadRouter(tokenDogrula));
 app.use('/api/ek-giderler', ekGiderlerRouter(db, tokenDogrula, sadeceGorevli));
 app.use('/api/ek-gider-odemeleri', ekGiderOdemeleriRouter(db, tokenDogrula, sadeceGorevli));
+app.use('/api/islem-gecmisi', islemGecmisiRouter(db, tokenDogrula, sadeceGorevli));
 
 app.post('/api/login', (req, res) => {
   const { kullanici_adi, sifre } = req.body;

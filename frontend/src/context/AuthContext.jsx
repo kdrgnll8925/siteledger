@@ -34,7 +34,10 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Diğer bileşenlerin kolayca "kim giriş yaptı" bilgisine erişmesi için kısayol
+// Diğer bileşenlerin kolayca "kim giriş yaptı" bilgisine erişmesi için kısayol.
+// Hook, AuthProvider ile aynı dosyada durduğu için bu uyarı kapatıldı
+// (sadece geliştirme sırasındaki sayfa yenilemeyi etkiler).
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }

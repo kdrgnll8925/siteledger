@@ -35,7 +35,7 @@ We work in parallel, so each person changes only their own files. If you really 
 
 - [ ] **Y1 · Install from the README** (branch `yusuf/readme-check`)
   Accept the GitHub invitation, clone the repo and follow `README.md` step by step on your own computer. Fix anything that is unclear or wrong in the README. Commit example: `Clarify MySQL setup step in README`.
-- [ ] **Y2 · Split the manager panel into components** (branch `yusuf/split-manager-panel`, pull request by **21 Dec**)
+- [x] **Y2 · Split the manager panel into components** (branch `yusuf/split-manager-panel`, pull request by **21 Dec**)
   `frontend/src/pages/GorevliPaneli.jsx` is about 1000 lines. Move each tab into its own component in a new folder `frontend/src/pages/gorevli/`, for example `BekleyenOdemelerSekmesi.jsx`, `BloklarSekmesi.jsx`, `AidatTutarlariSekmesi.jsx`, `OrtakGiderlerSekmesi.jsx`, `HarcamalarSekmesi.jsx`, `KullanicilarSekmesi.jsx`.
   - `GorevliPaneli.jsx` keeps only the menu and shows the active tab.
   - Each tab component keeps its own state and API calls.

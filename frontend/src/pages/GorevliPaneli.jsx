@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import Layout from '../components/Layout';
 import DosyaOnizleme from '../components/DosyaOnizleme';
-import { Clock, Building2, Wallet, Receipt, UserCog, Split } from 'lucide-react';
+import { Clock, Building2, Wallet, Receipt, UserCog, Split, History } from 'lucide-react';
 import BekleyenOdemelerSekmesi from './gorevli/BekleyenOdemelerSekmesi';
 import BloklarSekmesi from './gorevli/BloklarSekmesi';
 import AidatTutarlariSekmesi from './gorevli/AidatTutarlariSekmesi';
 import OrtakGiderlerSekmesi from './gorevli/OrtakGiderlerSekmesi';
 import HarcamalarSekmesi from './gorevli/HarcamalarSekmesi';
 import KullanicilarSekmesi from './gorevli/KullanicilarSekmesi';
+import IslemGecmisiSekmesi from './gorevli/IslemGecmisiSekmesi';
 
 function GorevliPaneli() {
     const [aktifSekme, setAktifSekme] = useState('odemeler');
@@ -20,6 +21,7 @@ function GorevliPaneli() {
         { key: 'ek-giderler', label: 'Ortak Giderler', icon: Split },
         { key: 'harcamalar', label: 'Harcamalar', icon: Receipt },
         { key: 'kullanicilar', label: 'Kullanıcılar', icon: UserCog },
+        { key: 'islem-gecmisi', label: 'İşlem Geçmişi', icon: History },
     ];
 
     return (
@@ -46,6 +48,10 @@ function GorevliPaneli() {
 
             {aktifSekme === 'kullanicilar' && (
                 <KullanicilarSekmesi />
+            )}
+
+            {aktifSekme === 'islem-gecmisi' && (
+                <IslemGecmisiSekmesi />
             )}
 
             <DosyaOnizleme url={onizlemeUrl} onKapat={() => setOnizlemeUrl(null)} />

@@ -45,18 +45,18 @@ We work in parallel, so each person changes only their own files. If you really 
 
 ### Abdülkadir
 
-- [ ] **A1 · Audit log API** (branch `abdulkadir/audit-log-api`)
+- [x] **A1 · Audit log API** (branch `abdulkadir/audit-log-api`)
   New file `backend/routes/islemGecmisi.js`, registered in `server.js` as `/api/islem-gecmisi`.
   `GET /api/islem-gecmisi` (manager only): the last 200 rows of `islem_gecmisi`, newest first, with the user’s `ad_soyad`. Commit example: `Add audit log API`.
-- [ ] **A2 · Fix the two known lint problems** (branch `abdulkadir/lint-fixes`)
+- [x] **A2 · Fix the two known lint problems** (branch `abdulkadir/lint-fixes`)
   `src/context/AuthContext.jsx` (react-refresh/only-export-components) and `src/pages/SakinPaneli.jsx` (react-hooks/set-state-in-effect).
-- [ ] **A3 · Presentation 2 slides** (branch `abdulkadir/presentation-2`)
+- [x] **A3 · Presentation 2 slides** (branch `abdulkadir/presentation-2`)
   Screenshots of the working version, a simple diagram of the main parts, what each member has done, problems and plan changes, AI usage with one or two example prompts. 8–10 minutes, both speak at least 1 minute.
 
 ## Phase 2 · 22–24 December
 
-- [ ] Review and merge all Phase 1 pull requests (each person reviews the other’s).
-- [ ] Practise Presentation 2 with a timer; put the slides in `presentations/` by 24 Dec 23:59.
+- [x] Review and merge all Phase 1 pull requests (each person reviews the other’s).
+- [x] Practise Presentation 2 with a timer; put the slides in `presentations/` by 24 Dec 23:59.
 
 ## Phase 3 · 25 December – 5 January
 
@@ -70,7 +70,7 @@ We work in parallel, so each person changes only their own files. If you really 
 
 ### Abdülkadir
 
-- [ ] **A4 · Audit log tab** (branch `abdulkadir/audit-log-tab`)
+- [x] **A4 · Audit log tab** (branch `abdulkadir/audit-log-tab`)
   New file `frontend/src/pages/gorevli/IslemGecmisiSekmesi.jsx` and a menu item “İşlem Geçmişi”: a table with date, user, action and details, using the A1 API.
 - [ ] **A5 · Excel export** (branch `abdulkadir/excel-export`)
   A button that downloads payments and expenses as a CSV file that opens in Excel with Turkish characters (UTF-8 with BOM). No new npm package.
